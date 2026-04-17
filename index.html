@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Export Wheel — Export Readiness Tracker</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #eeede9;
+    --text: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9b9b97;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-mid: #378ADD;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --pink-light: #FBEAF0;
+    --pink-dark: #993556;
+    --gray-light: #F1EFE8;
+    --gray-dark: #5F5E5A;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg-secondary: #2a2a28;
+      --bg-tertiary: #242422;
+      --text: #f0ede6;
+      --text-secondary: #9b9b97;
+      --text-tertiary: #6b6b67;
+      --border: rgba(255,255,255,0.10);
+      --border-md: rgba(255,255,255,0.20);
+      --blue-light: #0c2a44;
+      --green-light: #0a2418;
+      --green-dark: #5BC89A;
+      --amber-light: #2a1e06;
+      --pink-light: #2a1020;
+      --gray-light: #2a2a28;
+      --red-light: #2a0e0e;
+      --red-dark: #f09595;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-tertiary); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  input, select, textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border-md);
+    border-radius: var(--radius); font-size: 14px; color: var(--text);
+    background: var(--bg); font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(55,138,221,0.15); }
+  textarea { resize: vertical; min-height: 64px; }
+  button { cursor: pointer; font-family: inherit; }
+  .btn {
+    padding: 9px 20px; border: 1px solid var(--border-md); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500;
+    transition: background 0.15s, transform 0.1s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #0C447C; border-color: #0C447C; }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-danger { border-color: var(--red-dark); color: var(--red-dark); }
+  .btn-danger:hover { background: var(--red-light); }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+  .badge-done { background: var(--green-light); color: var(--green-dark); }
+  .badge-partial { background: var(--amber-light); color: var(--amber-dark); }
+  .badge-not { background: var(--gray-light); color: var(--gray-dark); }
+  .progress-wrap { height: 5px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.3s; }
+  label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 5px; }
+  .form-row { margin-bottom: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 500px) { .grid3 { grid-template-columns: 1fr; } }
+  .metric-card { background: var(--bg-secondary); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .metric-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .metric-value { font-size: 24px; font-weight: 600; color: var(--text); }
+  .milestone-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .milestone-row:last-child { border-bottom: none; }
+  .check-box {
+    width: 19px; height: 19px; border-radius: 5px; border: 1.5px solid var(--border-md);
+    flex-shrink: 0; cursor: pointer; margin-top: 2px; display: flex; align-items: center;
+    justify-content: center; transition: all 0.15s; background: var(--bg);
+  }
+  .check-box.checked { background: var(--green); border-color: var(--green); }
+  .check-box.checked::after {
+    content: ''; width: 10px; height: 6px; border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff; transform: rotate(-45deg) translateY(-1px); display: block;
+  }
+  .check-box:hover:not(.checked) { border-color: var(--blue-mid); background: var(--blue-light); }
+  .milestone-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .cat-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 10px; transition: border-color 0.15s;
+  }
+  .cat-card.open { border-color: var(--blue-mid); }
+  .cat-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 10px; }
+  .cat-title-left { display: flex; align-items: center; gap: 10px; }
+  .cat-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .cat-body { display: none; margin-top: 14px; }
+  .cat-card.open .cat-body { display: block; }
+  .chevron { font-size: 11px; color: var(--text-tertiary); transition: transform 0.2s; flex-shrink: 0; }
+  .cat-card.open .chevron { transform: rotate(180deg); }
+  .suggestion { background: var(--blue-light); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--blue); margin-bottom: 8px; line-height: 1.5; border-left: 3px solid var(--blue-mid); }
+  .mkt-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px;
+    border: 1px solid var(--border-md); border-radius: 20px; font-size: 12px;
+    cursor: pointer; background: var(--bg); color: var(--text); margin: 3px; transition: all 0.15s;
+  }
+  .mkt-pill:hover { border-color: var(--blue-mid); }
+  .mkt-pill.active-mkt { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); font-weight: 500; }
+  .topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; }
+  .topbar-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 54px; gap: 12px; }
+  .topbar-brand { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-secondary); white-space: nowrap; }
+  .topbar-project { font-size: 15px; font-weight: 600; color: var(--text); }
+  .topbar-user { font-size: 12px; color: var(--text-secondary); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .view-btn { padding: 5px 14px; font-size: 13px; border: none; background: none; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; font-weight: 500; transition: color 0.15s; }
+  .view-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .main-content { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+  .pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 1.5rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+  .pills-label { font-size: 12px; color: var(--text-secondary); margin-right: 4px; }
+  .section-header { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+  .keyq-box { background: var(--bg-secondary); border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; }
+  .keyq-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: var(--text-secondary); margin-bottom: 5px; }
+  .keyq-text { font-size: 12px; color: var(--text-secondary); white-space: pre-line; line-height: 1.7; }
+  .mkt-subbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .save-msg { font-size: 12px; color: var(--green-dark); text-align: right; min-height: 18px; margin-top: 6px; font-weight: 500; }
+  #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+  #loginScreen.active { display: flex; }
+  .login-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; width: 100%; max-width: 400px; box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
+  .login-logo { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-secondary); margin-bottom: 8px; }
+  .login-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .login-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; }
+  .login-err { font-size: 13px; color: var(--red-dark); min-height: 18px; margin-bottom: 10px; }
+  .cat-purpose { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+  .milestones-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.04em; }
+  .market-name-edit { display: flex; align-items: center; gap: 8px; }
+  .market-name-edit label { margin: 0; white-space: nowrap; }
+  .market-name-edit input { max-width: 220px; }
+  .mkt-actions { display: flex; gap: 8px; margin-left: auto; }
+  .tip { font-size: 12px; color: var(--text-secondary); font-style: italic; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">EXPORT WHEEL</div>
+    <div class="login-title">Export readiness tracker</div>
+    <div class="login-subtitle">Track your company's export development process across multiple markets.</div>
+    <div class="form-row">
+      <label for="loginUser">Username</label>
+      <input type="text" id="loginUser" placeholder="e.g. anna_export" autocomplete="off" />
+    </div>
+    <div class="form-row">
+      <label for="loginProject">Project name</label>
+      <input type="text" id="loginProject" placeholder="e.g. Nordic expansion 2026" autocomplete="off" />
+      <div class="tip">Your progress is saved in this browser. Use the same username and project name to continue later.</div>
+    </div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Open project →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainScreen" class="screen">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="topbar-brand">EXPORT WHEEL</div>
+        <div class="topbar-project" id="headerProject"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button class="view-btn active" id="vSummary" onclick="switchView('summary')">Summary</button>
+        <button class="view-btn" id="vDetail" onclick="switchView('detail')">Markets</button>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-user" id="headerUser"></span>
+        <button class="btn btn-sm btn-danger" onclick="doLogout()">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market pills -->
+  <div class="pills-row" id="marketPills"></div>
+
+  <!-- SUMMARY VIEW -->
+  <div id="summaryView" class="main-content screen active">
+    <div class="grid3" id="summaryMetrics" style="margin-bottom:1.25rem"></div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="section-header">Progress by market</div>
+      <div id="summaryMarkets"></div>
+    </div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="section-header">Progress by category</div>
+      <div id="summaryCats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px"></div>
+    </div>
+    <div class="card">
+      <div class="section-header">Suggested next steps</div>
+      <div id="suggestions"></div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detailView" class="main-content screen" style="display:none">
+    <div class="mkt-subbar">
+      <select id="marketSelect" style="width:auto;min-width:160px" onchange="onSelectMarket()"></select>
+      <div class="market-name-edit">
+        <label for="marketNameInput">Name:</label>
+        <input type="text" id="marketNameInput" placeholder="e.g. Germany" oninput="updateMarketName()" />
+      </div>
+      <div class="mkt-actions">
+        <button class="btn btn-sm" onclick="addMarket()">+ Add market</button>
+        <button class="btn btn-sm btn-danger" onclick="removeMarket()">Remove</button>
+      </div>
+    </div>
+    <div id="catList"></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px">
+      <div class="save-msg" id="saveMsg"></div>
+      <button class="btn btn-primary btn-sm" onclick="saveAll()">Save progress</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {id:'customer',name:'Customer',icon:'👤',bg:'#E6F1FB',purpose:'Identify and test customer segment(s) in the target market.',milestones:['Defined customer segment','Found early adopters','Mapped customer needs','Completed first sale'],keyQ:'What constitutes good customer segments?\nWho will buy first?\nHow to gain customer insight?\nHow to shape an attractive customer journey?'},
+  {id:'bizenv',name:'Business environment',icon:'🌍',bg:'#EAF3DE',purpose:'Use business environment analysis to select market and adapt your business model.',milestones:['Identified most important factors','Examined factors in the market','Designed business model','Implemented business model'],keyQ:'What makes a market attractive to you?\nRegulatory conditions\nEconomic infrastructure\nRestrictions\nCulture\nRed flags / good business practice'},
+  {id:'competition',name:'Competition',icon:'⚡',bg:'#FAEEDA',purpose:'Overview of competitors and solutions. Assess market conditions. Insight to choose position.',milestones:['Identified competitors','Examined competing solutions and rights','Defined position relative to competitors','Established strategic position'],keyQ:'Analyze competitors\nRights of others (freedom to operate)\nAssess market conditions\nHow to stand out from the competition'},
+  {id:'network',name:'Network / partners',icon:'🤝',bg:'#FBEAF0',purpose:'Identify and contact potential partners. Establish partner strategy and partnership.',milestones:['Identified potential partners','Initiated dialogue','Established partner strategy','Established strategic partnerships'],keyQ:'Who are your ideal partners?\nWhere do you need others to do the job?\nWhat can you offer others?\nHow to nurture networks and partners?\nContracts'},
+  {id:'product',name:'Export offerings — product',icon:'📦',bg:'#E6F1FB',purpose:'Assess whether the product/service is suitable for the market. Adjust solution, packaging, etc.',milestones:['Identified product requirements and regulations','Mapped product adaptations and documentation requirements','Made product customizations, certification and labeling','Established products/services for the market and received permits'],keyQ:'Customer needs\nRequirements from authorities\nFree trade agreements and origin\nLabeling of product / solution\nIntellectual property rights'},
+  {id:'support',name:'Support / service',icon:'🛠',bg:'#EAF3DE',purpose:'Assess how customers are to be served (and by whom). Establish channels and relationship.',milestones:['Identified support and service needs from customers and partners','Decided entry strategy and service model','Completed investments and entered into contracts','Established channels and operating model for the market'],keyQ:"The customer's need for follow-up\nCustomer relationship and additional sales\nValue chain — who does what"},
+  {id:'brand',name:'Position / brand / communications',icon:'📣',bg:'#FAEEDA',purpose:'Assess, determine and establish strategic position. Marketing and communication. Allocate budget.',milestones:['Mapped the environment in which the brand will operate','Decided on strategic position','Established marketing and communication strategy','Established marketing and communication channels'],keyQ:'Adapt brand and position\nDetermine strategic position\nAdapt marketing and communications\nEstimate and allocate budget\nCulture'},
+  {id:'revenue',name:'Revenue model / payment',icon:'💰',bg:'#FBEAF0',purpose:'Assess pricing and revenue model. Establish payment model and routines.',milestones:['Estimated product cost','Decided pricing and revenue model','Established payment model and payment routines','Payment follow-up in place'],keyQ:'Price level in new market\nTransport and insurance\nCustoms and duties\nPayment security instruments\nLiquidity management'},
+  {id:'production',name:'Production and infrastructure',icon:'🏭',bg:'#E6F1FB',purpose:'Map requirements for production, infrastructure and support systems. Prepare and implement capacity increase and scaling.',milestones:['Mapped requirements for production, infrastructure and capacity','Decided on capacity increase and production adjustments','Completed investments and secured capacity with subcontractors','Completed capacity increase'],keyQ:'Adaptation of production\nCapacity increase\nAccess to raw materials and input factors\nTracking and documentation'},
+  {id:'finance',name:'Growth finance / capital',icon:'📈',bg:'#EAF3DE',purpose:'Map capital need and raise capital. Make investments.',milestones:['Estimated capital requirements','Established financing strategy','Raised capital','Carried out investments'],keyQ:'Establishment cost\nIncreased capacity\nGrowth financing\nCovering losses\nCapital mix'},
+  {id:'competence',name:'Competence and personnel',icon:'🧠',bg:'#FAEEDA',purpose:'Identify competence and personnel needs. Carry out recruitment and skills development.',milestones:['Identified competence needs','Prepared competence plan and recruitment strategy','Completed new hires and hiring','Conducted competence development in own organisation and with partners'],keyQ:'Market and network competence\nExport competence\nStaffing needs\n(New) partners\nCulture'},
+  {id:'org',name:'Organisation',icon:'🏢',bg:'#FBEAF0',purpose:'Map organizational changes. Decide on changes. Implement organizational expansions and changes.',milestones:['Mapped organisational changes','Decided on organisation','Implemented organizational changes and expansions','Established international organization'],keyQ:'Creating an international organization\nOrganizational culture\nExport culture'},
+  {id:'distribution',name:'Distribution chain',icon:'🚚',bg:'#E6F1FB',purpose:'Identify needs, plan and establish distribution.',milestones:['Mapped needs and requirements for distribution','Decided flow of goods and distribution model','Established warehouse management / digital distribution','Monitoring and further develop value chain'],keyQ:'Sales channel\nFlow of goods\nInventory management\nCapacity\nDelivery time'},
+  {id:'delivery',name:'Delivery / shipment',icon:'✈️',bg:'#EAF3DE',purpose:'Prepare actual shipment or service delivery.',milestones:['Mapped requirements for delivery','Secured access to transport, insurance and export documents','Prepared delivery and export documents','Delivered product / service'],keyQ:'Delivery terms\nTransportation\nInsurance\nCustoms / duty\nExport documents'},
+  {id:'legal',name:'Legal / contracts',icon:'⚖️',bg:'#FAEEDA',purpose:'Secure company interests in international contracts.',milestones:['Identified necessary contracts and control instruments','Assessed standard contracts / contract proposals','Entered into contracts and secured rights','Monitoring and follow-up of contracts'],keyQ:'Non disclosure agreements\nContract terms\nLegal system\nIntellectual property rights\nEnforcement and legal follow-up\nLegal aid'},
+  {id:'expfin',name:'Export financing',icon:'🏦',bg:'#FBEAF0',purpose:'Finance the export.',milestones:['Identified financing needs','Initiated dialogue with subcontractors, bank/credit institution and owner/investor','Secured access to financing','Ensure implementation in line with agreements and contracts'],keyQ:'Finance the contract\nCash flow and liquidity management\nWorking capital\nPayment security\nExport financing'},
+];
+
+let state = {};
+let currentUser = '';
+let currentProject = '';
+let currentView = 'summary';
+let currentMktIdx = 0;
+let openCats = {};
+
+function storeKey() {
+  return 'ew2__' + currentUser.toLowerCase() + '__' + currentProject.replace(/\s+/g,'_').toLowerCase();
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(storeKey());
+    if (raw) state = JSON.parse(raw);
+    else state = { markets: [{ name: 'Market 1', data: {} }] };
+  } catch(e) {
+    state = { markets: [{ name: 'Market 1', data: {} }] };
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch(e) {}
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginProject').value.trim();
+  const err = document.getElementById('loginErr');
+  if (!u || !p) { err.textContent = 'Please enter both a username and a project name.'; return; }
+  err.textContent = '';
+  currentUser = u; currentProject = p;
+  loadState();
+  document.getElementById('headerProject').textContent = p;
+  document.getElementById('headerUser').textContent = 'User: ' + u;
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('mainScreen').classList.add('active');
+  renderPills();
+  switchView('summary');
+}
+
+function doLogout() {
+  saveState();
+  currentUser = ''; currentProject = ''; state = {}; openCats = {};
+  document.getElementById('mainScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginProject').value = '';
+}
+
+document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginProject').focus(); });
+document.getElementById('loginProject').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function addMarket() {
+  const n = state.markets.length + 1;
+  state.markets.push({ name: 'Market ' + n, data: {} });
+  saveState(); renderPills();
+  currentMktIdx = state.markets.length - 1;
+  switchView('detail');
+}
+
+function removeMarket() {
+  if (state.markets.length <= 1) { alert('You need at least one market.'); return; }
+  if (!confirm('Remove "' + (state.markets[currentMktIdx].name || 'this market') + '" and all its data?')) return;
+  state.markets.splice(currentMktIdx, 1);
+  currentMktIdx = Math.max(0, currentMktIdx - 1);
+  saveState(); renderPills(); renderDetail();
+}
+
+function updateMarketName() {
+  const nm = document.getElementById('marketNameInput').value;
+  state.markets[currentMktIdx].name = nm || ('Market ' + (currentMktIdx + 1));
+  saveState(); renderPills();
+  const sel = document.getElementById('marketSelect');
+  if (sel.options[currentMktIdx]) sel.options[currentMktIdx].text = state.markets[currentMktIdx].name;
+}
+
+function onSelectMarket() {
+  currentMktIdx = parseInt(document.getElementById('marketSelect').value);
+  renderDetail();
+}
+
+function renderPills() {
+  const c = document.getElementById('marketPills');
+  c.innerHTML = '<span class="pills-label">Markets:</span>';
+  state.markets.forEach((m, i) => {
+    const pill = document.createElement('button');
+    pill.className = 'mkt-pill' + (currentView === 'detail' && i === currentMktIdx ? ' active-mkt' : '');
+    pill.textContent = m.name || ('Market ' + (i + 1));
+    pill.onclick = () => { currentMktIdx = i; switchView('detail'); };
+    c.appendChild(pill);
+  });
+}
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById('summaryView').style.display = v === 'summary' ? 'block' : 'none';
+  document.getElementById('detailView').style.display = v === 'detail' ? 'block' : 'none';
+  document.getElementById('vSummary').classList.toggle('active', v === 'summary');
+  document.getElementById('vDetail').classList.toggle('active', v === 'detail');
+  renderPills();
+  if (v === 'summary') renderSummary();
+  else renderDetail();
+}
+
+function getMktData(idx) {
+  if (!state.markets[idx].data) state.markets[idx].data = {};
+  return state.markets[idx].data;
+}
+
+function getCatProgress(d, catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!d[catId] || !d[catId].milestones) return { done: 0, total: cat.milestones.length };
+  let done = 0;
+  cat.milestones.forEach((_, i) => { if (d[catId].milestones[i]) done++; });
+  return { done, total: cat.milestones.length };
+}
+
+function getMktProgress(idx) {
+  const d = getMktData(idx);
+  let done = 0, total = 0;
+  CATEGORIES.forEach(cat => { const p = getCatProgress(d, cat.id); done += p.done; total += p.total; });
+  return { done, total };
+}
+
+function renderSummary() {
+  const totalMkts = state.markets.length;
+  let totalDone = 0, totalAll = 0;
+  state.markets.forEach((_, i) => { const p = getMktProgress(i); totalDone += p.done; totalAll += p.total; });
+  const pct = totalAll > 0 ? Math.round(totalDone / totalAll * 100) : 0;
+
+  document.getElementById('summaryMetrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Markets tracked</div><div class="metric-value">${totalMkts}</div></div>
+    <div class="metric-card"><div class="metric-label">Overall progress</div><div class="metric-value">${pct}%</div></div>
+    <div class="metric-card"><div class="metric-label">Milestones completed</div><div class="metric-value">${totalDone}/${totalAll}</div></div>
+  `;
+
+  let mktHtml = '';
+  state.markets.forEach((m, i) => {
+    const p = getMktProgress(i);
+    const mpct = Math.round(p.done / p.total * 100);
+    mktHtml += `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+        <span style="font-weight:500">${m.name || ('Market ' + (i+1))}</span>
+        <span style="color:var(--text-secondary)">${p.done}/${p.total} milestones &mdash; ${mpct}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${mpct}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('summaryMarkets').innerHTML = mktHtml || '<div style="font-size:13px;color:var(--text-secondary)">No markets yet.</div>';
+
+  let catHtml = '';
+  CATEGORIES.forEach(cat => {
+    let catDone = 0, catTotal = 0;
+    state.markets.forEach((_, i) => { const p = getCatProgress(getMktData(i), cat.id); catDone += p.done; catTotal += p.total; });
+    const cpct = catTotal > 0 ? Math.round(catDone / catTotal * 100) : 0;
+    catHtml += `<div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${cat.icon} ${cat.name}</span>
+        <span style="color:var(--text-secondary)">${cpct}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${cpct}%;background:var(--blue-mid)"></div></div>
+    </div>`;
+  });
+  document.getElementById('summaryCats').innerHTML = catHtml;
+
+  let suggestions = [];
+  state.markets.forEach((m, mi) => {
+    const d = getMktData(mi);
+    const mktName = m.name || ('Market ' + (mi + 1));
+    CATEGORIES.forEach(cat => {
+      const p = getCatProgress(d, cat.id);
+      if (p.done === 0) {
+        suggestions.push(`<strong>${mktName}:</strong> Start <em>${cat.name}</em> — ${cat.purpose}`);
+      } else if (p.done < p.total) {
+        const nextMile = cat.milestones[p.done];
+        suggestions.push(`<strong>${mktName} / ${cat.name}:</strong> Next milestone — "${nextMile}"`);
+      }
+    });
+  });
+
+  const top = suggestions.slice(0, 6);
+  document.getElementById('suggestions').innerHTML = top.length
+    ? top.map(s => `<div class="suggestion">${s}</div>`).join('')
+    : '<div style="font-size:13px;color:var(--green-dark);font-weight:500">🎉 All tracked milestones are complete! Review your notes and plan your next phase.</div>';
+}
+
+function renderDetail() {
+  const sel = document.getElementById('marketSelect');
+  sel.innerHTML = '';
+  state.markets.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.text = m.name || ('Market ' + (i + 1));
+    sel.appendChild(opt);
+  });
+  sel.value = currentMktIdx;
+  document.getElementById('marketNameInput').value = state.markets[currentMktIdx].name || '';
+
+  const d = getMktData(currentMktIdx);
+  let html = '';
+  CATEGORIES.forEach(cat => {
+    if (!d[cat.id]) d[cat.id] = { milestones: [], focusArea: '', note: '' };
+    const p = getCatProgress(d, cat.id);
+    const pct = Math.round(p.done / p.total * 100);
+    const isOpen = openCats[cat.id] || false;
+    html += `<div class="cat-card${isOpen ? ' open' : ''}" id="catcard_${cat.id}">
+      <div class="cat-title" onclick="toggleCat('${cat.id}')">
+        <div class="cat-title-left">
+          <div class="cat-icon" style="background:${cat.bg}">${cat.icon}</div>
+          <span>${cat.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${pct===100?'badge-done':pct>0?'badge-partial':'badge-not'}">${pct===100?'Complete':pct>0?p.done+'/'+p.total+' done':'Not started'}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="cat-body">
+        <div class="cat-purpose">${cat.purpose}</div>
+        <div class="milestones-label">MILESTONES</div>
+        ${cat.milestones.map((ml, mi) => `
+          <div class="milestone-row">
+            <div class="check-box${d[cat.id].milestones && d[cat.id].milestones[mi] ? ' checked' : ''}" onclick="toggleMilestone('${cat.id}',${mi})"></div>
+            <div class="milestone-text">${ml}</div>
+          </div>`).join('')}
+        <div class="divider"></div>
+        <div class="form-row">
+          <label>Focus area / current status</label>
+          <textarea placeholder="Describe what you are currently working on or where things stand..." oninput="updateField('${cat.id}','focusArea',this.value)">${(d[cat.id] && d[cat.id].focusArea) || ''}</textarea>
+        </div>
+        <div class="form-row">
+          <label>Notes / comments</label>
+          <textarea placeholder="Add notes, contacts, links, decisions..." oninput="updateField('${cat.id}','note',this.value)">${(d[cat.id] && d[cat.id].note) || ''}</textarea>
+        </div>
+        <div class="keyq-box">
+          <div class="keyq-label">KEY QUESTIONS TO CONSIDER</div>
+          <div class="keyq-text">${cat.keyQ}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('catList').innerHTML = html;
+}
+
+function toggleCat(catId) {
+  openCats[catId] = !openCats[catId];
+  const card = document.getElementById('catcard_' + catId);
+  card.classList.toggle('open', openCats[catId]);
+}
+
+function toggleMilestone(catId, mi) {
+  const d = getMktData(currentMktIdx);
+  if (!d[catId]) d[catId] = { milestones: [], focusArea: '', note: '' };
+  if (!d[catId].milestones) d[catId].milestones = [];
+  d[catId].milestones[mi] = !d[catId].milestones[mi];
+  saveState();
+  const card = document.getElementById('catcard_' + catId);
+  const boxes = card.querySelectorAll('.check-box');
+  const cat = CATEGORIES.find(c => c.id === catId);
+  let done = 0;
+  boxes.forEach((box, i) => {
+    const checked = d[catId].milestones[i] || false;
+    box.classList.toggle('checked', checked);
+    if (checked) done++;
+  });
+  const pct = Math.round(done / cat.milestones.length * 100);
+  const bar = card.querySelector('.progress-fill');
+  if (bar) bar.style.width = pct + '%';
+  const badge = card.querySelector('.badge');
+  if (badge) {
+    badge.className = 'badge ' + (pct===100?'badge-done':pct>0?'badge-partial':'badge-not');
+    badge.textContent = pct===100?'Complete':pct>0?done+'/'+cat.milestones.length+' done':'Not started';
+  }
+}
+
+function updateField(catId, field, val) {
+  const d = getMktData(currentMktIdx);
+  if (!d[catId]) d[catId] = { milestones: [], focusArea: '', note: '' };
+  d[catId][field] = val;
+  saveState();
+}
+
+function saveAll() {
+  saveState();
+  const m = document.getElementById('saveMsg');
+  m.textContent = 'Progress saved ✓';
+  setTimeout(() => { m.textContent = ''; }, 2500);
+}
+</script>
+</body>
+</html>
