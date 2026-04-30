@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Export Wheel — Export Readiness Tracker</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff;
+  --bg-secondary: #f5f5f3;
+  --bg-tertiary: #eeede9;
+  --text: #1a1a18;
+  --text-secondary: #6b6b67;
+  --text-tertiary: #9b9b97;
+  --border: rgba(0,0,0,0.12);
+  --border-md: rgba(0,0,0,0.22);
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-mid: #378ADD;
+  --green: #1D9E75;
+  --green-light: #EAF3DE;
+  --green-dark: #3B6D11;
+  --amber-light: #FAEEDA;
+  --amber-dark: #854F0B;
+  --pink-light: #FBEAF0;
+  --gray-light: #F1EFE8;
+  --gray-dark: #5F5E5A;
+  --red-light: #FCEBEB;
+  --red-dark: #A32D2D;
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1c; --bg-secondary: #2a2a28; --bg-tertiary: #1a1a18;
+    --text: #f0ede6; --text-secondary: #9b9b97; --text-tertiary: #6b6b67;
+    --border: rgba(255,255,255,0.10); --border-md: rgba(255,255,255,0.20);
+    --blue-light: #0c2a44; --green-light: #0a2418; --green-dark: #5BC89A;
+    --amber-light: #2a1e06; --pink-light: #2a1020; --gray-light: #2a2a28;
+    --red-light: #2a0e0e; --red-dark: #f09595;
+  }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-tertiary); color: var(--text); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── Inputs & buttons ── */
+input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border-md); border-radius: var(--radius); font-size: 14px; color: var(--text); background: var(--bg); font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(55,138,221,0.15); }
+textarea { resize: vertical; min-height: 64px; }
+button { cursor: pointer; font-family: inherit; }
+.btn { padding: 9px 20px; border: 1px solid var(--border-md); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500; transition: background 0.15s, transform 0.1s; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--bg-secondary); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-primary:hover { background: #0C447C; border-color: #0C447C; }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.btn-danger { border-color: var(--red-dark); color: var(--red-dark); }
+.btn-danger:hover { background: var(--red-light); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--bg-secondary); border-color: var(--border); }
+label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 5px; }
+.form-row { margin-bottom: 14px; }
+.err-msg { font-size: 13px; color: var(--red-dark); min-height: 18px; margin-bottom: 10px; }
+.tip { font-size: 12px; color: var(--text-secondary); font-style: italic; margin-top: 4px; }
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+/* ── Topbar ── */
+.topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; }
+.topbar-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 54px; gap: 12px; }
+.topbar-brand { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
+.topbar-brand:hover { color: var(--text); }
+
+/* ════════════════════════════════
+   PAGE 1 — LANDING
+════════════════════════════════ */
+#landingPage { background: var(--bg-tertiary); }
+.landing-hero { max-width: 520px; margin: 0 auto; padding: 5rem 1.5rem 2.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.landing-logo { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--text-secondary); margin-bottom: 1.5rem; }
+.landing-title { font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; color: var(--text); }
+.landing-sub { font-size: 16px; color: var(--text-secondary); margin-bottom: 2.5rem; line-height: 1.7; max-width: 420px; }
+.landing-form { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; width: 100%; text-align: left; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+.landing-form-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+.landing-features { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; max-width: 720px; margin: 2.5rem auto 0; padding: 0 1.5rem 4rem; }
+@media(max-width:620px) { .landing-features { grid-template-columns: 1fr; } .landing-title { font-size: 26px; } }
+.feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+.feature-icon { font-size: 22px; margin-bottom: 8px; }
+.feature-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.feature-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+/* ════════════════════════════════
+   PAGE 2 — DASHBOARD
+════════════════════════════════ */
+#dashboardPage { background: var(--bg-tertiary); }
+.dash-content { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem; }
+.dash-section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-tertiary); margin-bottom: 10px; margin-top: 1.75rem; }
+.user-info-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.user-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--blue-light); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; color: var(--blue); flex-shrink: 0; }
+.user-edit-form { display: none; background: var(--bg); border: 1px solid var(--blue-mid); border-radius: var(--radius-lg); padding: 1rem 1.5rem; margin-top: 10px; }
+.user-edit-form.open { display: block; }
+.project-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.5rem; margin-bottom: 10px; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.project-card:hover { border-color: var(--blue-mid); box-shadow: 0 2px 12px rgba(24,95,165,0.08); }
+.project-card-info { flex: 1; min-width: 0; }
+.project-card-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-card-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.project-pct { font-size: 18px; font-weight: 700; color: var(--blue); text-align: right; flex-shrink: 0; line-height: 1; }
+.project-pct-label { font-size: 11px; color: var(--text-secondary); }
+.project-card-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.new-project-btn { background: var(--bg-secondary); border: 1.5px dashed var(--border-md); border-radius: var(--radius-lg); padding: 1rem 1.5rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-secondary); font-size: 14px; font-weight: 500; width: 100%; transition: border-color 0.15s, color 0.15s; }
+.new-project-btn:hover { border-color: var(--blue-mid); color: var(--blue); }
+.progress-wrap { height: 5px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.3s; }
+
+/* ════════════════════════════════
+   PAGE 3 — WORKSPACE
+════════════════════════════════ */
+#workspacePage { background: var(--bg-tertiary); }
+.view-btn { padding: 5px 14px; font-size: 13px; border: none; background: none; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; font-weight: 500; transition: color 0.15s; }
+.view-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+.main-content { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+.pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px 1.5rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+.pills-label { font-size: 12px; color: var(--text-secondary); margin-right: 4px; }
+.section-header { font-size: 15px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+@media(max-width:500px) { .grid3 { grid-template-columns: 1fr; } }
+.metric-card { background: var(--bg-secondary); border-radius: var(--radius); padding: 1rem; text-align: center; }
+.metric-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.metric-value { font-size: 24px; font-weight: 600; color: var(--text); }
+.badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+.badge-done { background: var(--green-light); color: var(--green-dark); }
+.badge-partial { background: var(--amber-light); color: var(--amber-dark); }
+.badge-not { background: var(--gray-light); color: var(--gray-dark); }
+.milestone-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.milestone-row:last-child { border-bottom: none; }
+.check-box { width: 19px; height: 19px; border-radius: 5px; border: 1.5px solid var(--border-md); flex-shrink: 0; cursor: pointer; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: var(--bg); }
+.check-box.checked { background: var(--green); border-color: var(--green); }
+.check-box.checked::after { content: ''; width: 10px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translateY(-1px); display: block; }
+.check-box:hover:not(.checked) { border-color: var(--blue-mid); background: var(--blue-light); }
+.milestone-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+.cat-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; transition: border-color 0.15s; }
+.cat-card.open { border-color: var(--blue-mid); }
+.cat-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 10px; }
+.cat-title-left { display: flex; align-items: center; gap: 10px; }
+.cat-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.cat-body { display: none; margin-top: 14px; }
+.cat-card.open .cat-body { display: block; }
+.chevron { font-size: 11px; color: var(--text-tertiary); transition: transform 0.2s; flex-shrink: 0; }
+.cat-card.open .chevron { transform: rotate(180deg); }
+.suggestion { background: var(--blue-light); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--blue); margin-bottom: 8px; line-height: 1.5; border-left: 3px solid var(--blue-mid); }
+.mkt-pill { display: inline-flex; align-items: center; padding: 4px 12px; border: 1px solid var(--border-md); border-radius: 20px; font-size: 12px; cursor: pointer; background: var(--bg); color: var(--text); margin: 3px; transition: all 0.15s; }
+.mkt-pill:hover { border-color: var(--blue-mid); }
+.mkt-pill.active-mkt { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); font-weight: 500; }
+.mkt-pill-wrap { position: relative; display: inline-flex; }
+.pill-rename-input { font-size: 12px; font-weight: 500; border: 1.5px solid var(--blue-mid); border-radius: 20px; padding: 3px 10px; background: var(--blue-light); color: var(--blue); font-family: inherit; outline: none; min-width: 80px; max-width: 160px; }
+.mkt-subbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.save-msg { font-size: 12px; color: var(--green-dark); text-align: right; min-height: 18px; margin-top: 6px; font-weight: 500; }
+.keyq-box { background: var(--bg-secondary); border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; }
+.keyq-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; color: var(--text-secondary); margin-bottom: 5px; }
+.keyq-text { font-size: 12px; color: var(--text-secondary); white-space: pre-line; line-height: 1.7; }
+.cat-purpose { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+.milestones-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.04em; }
+
+/* ── Modals ── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.modal-backdrop.hidden { display: none; }
+.modal { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; width: 100%; max-width: 360px; box-shadow: 0 8px 32px rgba(0,0,0,0.14); }
+.modal-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     PAGE 1 — LANDING
+════════════════════════════════════════ -->
+<div id="landingPage" class="page active">
+  <div class="landing-hero">
+    <div class="landing-logo">EXPORT WHEEL</div>
+    <h1 class="landing-title">Track your export readiness</h1>
+    <p class="landing-sub">A structured tool for companies navigating the export development process — across every market, every step of the way.</p>
+
+    <div class="landing-form">
+      <div class="landing-form-title">Get started</div>
+      <div class="form-row">
+        <label for="landingName">Your name</label>
+        <input type="text" id="landingName" placeholder="e.g. Anna Hansen" autocomplete="off" />
+      </div>
+      <div class="form-row">
+        <label for="landingProject">Project name</label>
+        <input type="text" id="landingProject" placeholder="e.g. Nordic expansion 2026" autocomplete="off" />
+        <div class="tip">Your progress is saved in this browser. Use the same name and project to pick up where you left off.</div>
+      </div>
+      <div class="err-msg" id="landingErr"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:15px;padding:11px 20px" onclick="landingSubmit()">Open project →</button>
+    </div>
+  </div>
+
+  <div class="landing-features">
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <div class="feature-title">16 export categories</div>
+      <div class="feature-desc">Based on the Export Wheel framework — from customer insight to export financing.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Multiple markets</div>
+      <div class="feature-desc">Track readiness separately for each target market and compare progress at a glance.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💾</div>
+      <div class="feature-title">Saves automatically</div>
+      <div class="feature-desc">Everything is stored in your browser — no account needed. Return any time to continue.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 2 — DASHBOARD
+════════════════════════════════════════ -->
+<div id="dashboardPage" class="page">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span class="topbar-brand" onclick="goToLanding()">EXPORT WHEEL</span>
+      <button class="btn btn-sm btn-ghost" onclick="goToLanding()">← Back to start</button>
+    </div>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- Who you are -->
+    <div class="dash-section-label">YOU</div>
+    <div class="user-info-card">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+        <div class="user-avatar" id="dashAvatar">?</div>
+        <div>
+          <div style="font-weight:600;font-size:15px" id="dashName">—</div>
+          <div style="font-size:12px;color:var(--text-secondary)">Export readiness workspace</div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="toggleUserEdit()">Edit name</button>
+    </div>
+    <div class="user-edit-form" id="userEditForm">
+      <div class="form-row">
+        <label for="editName">Your name</label>
+        <input type="text" id="editName" placeholder="Your name" />
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" onclick="saveUserEdit()">Save</button>
+        <button class="btn btn-sm" onclick="toggleUserEdit()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Projects -->
+    <div class="dash-section-label">YOUR PROJECTS</div>
+    <div id="projectList"></div>
+    <button class="new-project-btn" onclick="openNewProjectModal()">
+      <span style="font-size:20px;line-height:1">+</span>
+      <span>Add a new project</span>
+    </button>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PAGE 3 — WORKSPACE
+════════════════════════════════════════ -->
+<div id="workspacePage" class="page">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div style="min-width:0">
+        <div class="topbar-brand" onclick="goToDashboard()">EXPORT WHEEL</div>
+        <div style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="wsProjectName">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;flex-shrink:0">
+        <button class="view-btn active" id="vSummary" onclick="switchView('summary')">Summary</button>
+        <button class="view-btn" id="vDetail" onclick="switchView('detail')">Markets</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <span style="font-size:12px;color:var(--text-secondary)" id="wsUserName"></span>
+        <button class="btn btn-sm btn-ghost" onclick="goToDashboard()">← Projects</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pills-row" id="marketPills"></div>
+
+  <!-- Summary -->
+  <div id="summaryView" class="main-content">
+    <div class="grid3" id="summaryMetrics" style="margin-bottom:1.25rem"></div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem">
+      <div class="section-header">Progress by market</div>
+      <div id="summaryMarkets"></div>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem">
+      <div class="section-header">Progress by category</div>
+      <div id="summaryCats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px"></div>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem">
+      <div class="section-header">Suggested next steps</div>
+      <div id="suggestions"></div>
+    </div>
+  </div>
+
+  <!-- Detail -->
+  <div id="detailView" class="main-content" style="display:none">
+    <div class="mkt-subbar">
+      <select id="marketSelect" style="width:auto;min-width:160px" onchange="onSelectMarket()"></select>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn btn-sm" onclick="openAddMarketModal()">+ Add market</button>
+        <button class="btn btn-sm btn-danger" onclick="removeMarket()">Remove</button>
+      </div>
+    </div>
+    <div id="catList"></div>
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:14px">
+      <div class="save-msg" id="saveMsg"></div>
+      <button class="btn btn-primary btn-sm" onclick="saveAll()">Save progress</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODALS
+════════════════════════════════════════ -->
+<div id="addMarketModal" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div class="modal-title">Add a new market</div>
+    <div class="form-row"><label for="newMarketName">Market name</label><input type="text" id="newMarketName" placeholder="e.g. Germany" autocomplete="off" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="document.getElementById('addMarketModal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-sm btn-primary" onclick="confirmAddMarket()">Add market</button>
+    </div>
+  </div>
+</div>
+
+<div id="newProjectModal" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div class="modal-title">New project</div>
+    <div class="form-row"><label for="newProjectName">Project name</label><input type="text" id="newProjectName" placeholder="e.g. DACH expansion 2026" autocomplete="off" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="document.getElementById('newProjectModal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-sm btn-primary" onclick="confirmNewProject()">Create project</button>
+    </div>
+  </div>
+</div>
+
+<div id="editProjectModal" class="modal-backdrop hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div class="modal-title">Rename project</div>
+    <div class="form-row"><label for="editProjectName">Project name</label><input type="text" id="editProjectName" placeholder="Project name" autocomplete="off" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="document.getElementById('editProjectModal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-sm btn-primary" onclick="confirmEditProject()">Save</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ─────────────────────────────────────
+// DATA MODEL
+// Storage key: ew3__user__<nameKey>
+// Schema: { name, projects: [{id, name, created, markets:[{name, data:{}}]}] }
+// ─────────────────────────────────────
+const CATEGORIES = [
+  {id:'customer',name:'Customer',icon:'👤',bg:'#E6F1FB',purpose:'Identify and test customer segment(s) in the target market.',milestones:['Defined customer segment','Found early adopters','Mapped customer needs','Completed first sale'],keyQ:'What constitutes good customer segments?\nWho will buy first?\nHow to gain customer insight?\nHow to shape an attractive customer journey?'},
+  {id:'bizenv',name:'Business environment',icon:'🌍',bg:'#EAF3DE',purpose:'Use business environment analysis to select market and adapt your business model.',milestones:['Identified most important factors','Examined factors in the market','Designed business model','Implemented business model'],keyQ:'What makes a market attractive to you?\nRegulatory conditions\nEconomic infrastructure\nRestrictions\nCulture\nRed flags / good business practice'},
+  {id:'competition',name:'Competition',icon:'⚡',bg:'#FAEEDA',purpose:'Overview of competitors and solutions. Assess market conditions. Insight to choose position.',milestones:['Identified competitors','Examined competing solutions and rights','Defined position relative to competitors','Established strategic position'],keyQ:'Analyze competitors\nRights of others (freedom to operate)\nAssess market conditions\nHow to stand out from the competition'},
+  {id:'network',name:'Network / partners',icon:'🤝',bg:'#FBEAF0',purpose:'Identify and contact potential partners. Establish partner strategy and partnership.',milestones:['Identified potential partners','Initiated dialogue','Established partner strategy','Established strategic partnerships'],keyQ:'Who are your ideal partners?\nWhere do you need others to do the job?\nWhat can you offer others?\nContracts'},
+  {id:'product',name:'Export offerings — product',icon:'📦',bg:'#E6F1FB',purpose:'Assess whether the product/service is suitable for the market. Adjust solution, packaging, etc.',milestones:['Identified product requirements and regulations','Mapped product adaptations and documentation requirements','Made product customizations, certification and labeling','Established products/services for the market and received permits'],keyQ:'Customer needs\nRequirements from authorities\nFree trade agreements and origin\nLabeling of product / solution\nIntellectual property rights'},
+  {id:'support',name:'Support / service',icon:'🛠',bg:'#EAF3DE',purpose:'Assess how customers are to be served (and by whom). Establish channels and relationship.',milestones:['Identified support and service needs from customers and partners','Decided entry strategy and service model','Completed investments and entered into contracts','Established channels and operating model for the market'],keyQ:"The customer's need for follow-up\nCustomer relationship and additional sales\nValue chain — who does what"},
+  {id:'brand',name:'Position / brand / communications',icon:'📣',bg:'#FAEEDA',purpose:'Assess, determine and establish strategic position. Marketing and communication. Allocate budget.',milestones:['Mapped the environment in which the brand will operate','Decided on strategic position','Established marketing and communication strategy','Established marketing and communication channels'],keyQ:'Adapt brand and position\nDetermine strategic position\nAdapt marketing and communications\nEstimate and allocate budget\nCulture'},
+  {id:'revenue',name:'Revenue model / payment',icon:'💰',bg:'#FBEAF0',purpose:'Assess pricing and revenue model. Establish payment model and routines.',milestones:['Estimated product cost','Decided pricing and revenue model','Established payment model and payment routines','Payment follow-up in place'],keyQ:'Price level in new market\nTransport and insurance\nCustoms and duties\nPayment security instruments\nLiquidity management'},
+  {id:'production',name:'Production and infrastructure',icon:'🏭',bg:'#E6F1FB',purpose:'Map requirements for production, infrastructure and support systems. Prepare and implement capacity increase.',milestones:['Mapped requirements for production, infrastructure and capacity','Decided on capacity increase and production adjustments','Completed investments and secured capacity with subcontractors','Completed capacity increase'],keyQ:'Adaptation of production\nCapacity increase\nAccess to raw materials and input factors\nTracking and documentation'},
+  {id:'finance',name:'Growth finance / capital',icon:'📈',bg:'#EAF3DE',purpose:'Map capital need and raise capital. Make investments.',milestones:['Estimated capital requirements','Established financing strategy','Raised capital','Carried out investments'],keyQ:'Establishment cost\nIncreased capacity\nGrowth financing\nCovering losses\nCapital mix'},
+  {id:'competence',name:'Competence and personnel',icon:'🧠',bg:'#FAEEDA',purpose:'Identify competence and personnel needs. Carry out recruitment and skills development.',milestones:['Identified competence needs','Prepared competence plan and recruitment strategy','Completed new hires and hiring','Conducted competence development in own organisation and with partners'],keyQ:'Market and network competence\nExport competence\nStaffing needs\n(New) partners\nCulture'},
+  {id:'org',name:'Organisation',icon:'🏢',bg:'#FBEAF0',purpose:'Map organizational changes. Decide on changes. Implement organizational expansions and changes.',milestones:['Mapped organisational changes','Decided on organisation','Implemented organizational changes and expansions','Established international organization'],keyQ:'Creating an international organization\nOrganizational culture\nExport culture'},
+  {id:'distribution',name:'Distribution chain',icon:'🚚',bg:'#E6F1FB',purpose:'Identify needs, plan and establish distribution.',milestones:['Mapped needs and requirements for distribution','Decided flow of goods and distribution model','Established warehouse management / digital distribution','Monitoring and further develop value chain'],keyQ:'Sales channel\nFlow of goods\nInventory management\nCapacity\nDelivery time'},
+  {id:'delivery',name:'Delivery / shipment',icon:'✈️',bg:'#EAF3DE',purpose:'Prepare actual shipment or service delivery.',milestones:['Mapped requirements for delivery','Secured access to transport, insurance and export documents','Prepared delivery and export documents','Delivered product / service'],keyQ:'Delivery terms\nTransportation\nInsurance\nCustoms / duty\nExport documents'},
+  {id:'legal',name:'Legal / contracts',icon:'⚖️',bg:'#FAEEDA',purpose:'Secure company interests in international contracts.',milestones:['Identified necessary contracts and control instruments','Assessed standard contracts / contract proposals','Entered into contracts and secured rights','Monitoring and follow-up of contracts'],keyQ:'Non disclosure agreements\nContract terms\nLegal system\nIntellectual property rights\nEnforcement and legal follow-up\nLegal aid'},
+  {id:'expfin',name:'Export financing',icon:'🏦',bg:'#FBEAF0',purpose:'Finance the export.',milestones:['Identified financing needs','Initiated dialogue with subcontractors, bank/credit institution and owner/investor','Secured access to financing','Ensure implementation in line with agreements and contracts'],keyQ:'Finance the contract\nCash flow and liquidity management\nWorking capital\nPayment security\nExport financing'},
+];
+
+// ─────────────────────────────────────
+// SESSION STATE
+// ─────────────────────────────────────
+let currentNameKey = '';
+let currentName = '';
+let currentProjectId = '';
+let currentView = 'summary';
+let currentMktIdx = 0;
+let openCats = {};
+let _editingProjectId = '';
+
+function nameKey(n) { return n.trim().toLowerCase().replace(/\s+/g,'_'); }
+function storeKey(nk) { return 'ew3__user__' + nk; }
+function loadUser(nk) { try { return JSON.parse(localStorage.getItem(storeKey(nk))); } catch(e) { return null; } }
+function saveUser(u) { localStorage.setItem(storeKey(currentNameKey), JSON.stringify(u)); }
+function getUser() { return loadUser(currentNameKey); }
+function getProject(pid) { const u = getUser(); return u ? u.projects.find(p => p.id === pid) : null; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─────────────────────────────────────
+// PAGE NAVIGATION
+// ─────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goToLanding() { showPage('landingPage'); }
+function goToDashboard() { renderDashboard(); showPage('dashboardPage'); }
+function goToWorkspace(pid) {
+  currentProjectId = pid; openCats = {}; currentMktIdx = 0;
+  const proj = getProject(pid);
+  document.getElementById('wsProjectName').textContent = proj ? proj.name : '—';
+  document.getElementById('wsUserName').textContent = currentName;
+  switchView('summary');
+  showPage('workspacePage');
+}
+
+// ─────────────────────────────────────
+// PAGE 1 — LANDING
+// ─────────────────────────────────────
+document.getElementById('landingName').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('landingProject').focus(); });
+document.getElementById('landingProject').addEventListener('keydown', e => { if(e.key==='Enter') landingSubmit(); });
+
+function landingSubmit() {
+  const rawName = document.getElementById('landingName').value.trim();
+  const projName = document.getElementById('landingProject').value.trim();
+  const err = document.getElementById('landingErr');
+  if (!rawName) { err.textContent = 'Please enter your name.'; return; }
+  if (!projName) { err.textContent = 'Please enter a project name.'; return; }
+  err.textContent = '';
+  currentName = rawName;
+  currentNameKey = nameKey(rawName);
+  let u = loadUser(currentNameKey) || { name: rawName, projects: [] };
+  u.name = rawName;
+  let proj = u.projects.find(p => p.name.toLowerCase() === projName.toLowerCase());
+  if (!proj) {
+    proj = { id: uid(), name: projName, markets: [{ name: 'Market 1', data: {} }], created: Date.now() };
+    u.projects.unshift(proj);
+  }
+  saveUser(u);
+  goToWorkspace(proj.id);
+}
+
+// ─────────────────────────────────────
+// PAGE 2 — DASHBOARD
+// ─────────────────────────────────────
+function renderDashboard() {
+  const u = getUser();
+  if (!u) return;
+  document.getElementById('dashName').textContent = u.name;
+  document.getElementById('dashAvatar').textContent = u.name.charAt(0).toUpperCase();
+  document.getElementById('editName').value = u.name;
+
+  const list = document.getElementById('projectList');
+  if (!u.projects || u.projects.length === 0) {
+    list.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);padding:0.5rem 0 1rem">No projects yet. Create one below.</div>';
+    return;
+  }
+  list.innerHTML = u.projects.map(proj => {
+    const pct = projectPct(proj);
+    const mktCount = proj.markets ? proj.markets.length : 0;
+    const created = proj.created ? new Date(proj.created).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+    return `<div class="project-card" onclick="goToWorkspace('${proj.id}')">
+      <div class="project-card-info">
+        <div class="project-card-name">${esc(proj.name)}</div>
+        <div class="project-card-meta">${mktCount} market${mktCount!==1?'s':''} &middot; Created ${created}</div>
+        <div class="progress-wrap" style="max-width:220px"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="project-pct">${pct}%</div>
+        <div class="project-pct-label">complete</div>
+      </div>
+      <div class="project-card-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-ghost" title="Rename" onclick="openEditProjectModal('${proj.id}')">✏️</button>
+        <button class="btn btn-sm btn-ghost" style="color:var(--red-dark)" title="Delete" onclick="deleteProject('${proj.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function projectPct(proj) {
+  if (!proj.markets) return 0;
+  let done=0, total=0;
+  proj.markets.forEach(m => {
+    CATEGORIES.forEach(cat => {
+      total += cat.milestones.length;
+      if (m.data && m.data[cat.id] && m.data[cat.id].milestones)
+        m.data[cat.id].milestones.forEach(v => { if(v) done++; });
+    });
+  });
+  return total > 0 ? Math.round(done/total*100) : 0;
+}
+
+// User name edit
+function toggleUserEdit() {
+  const f = document.getElementById('userEditForm');
+  const opening = !f.classList.contains('open');
+  f.classList.toggle('open');
+  if (opening) { document.getElementById('editName').value = getUser().name; document.getElementById('editName').focus(); }
+}
+function saveUserEdit() {
+  const n = document.getElementById('editName').value.trim();
+  if (!n) return;
+  const u = getUser(); u.name = n; currentName = n;
+  saveUser(u);
+  document.getElementById('userEditForm').classList.remove('open');
+  renderDashboard();
+}
+
+// New project modal
+function openNewProjectModal() {
+  document.getElementById('newProjectName').value = '';
+  document.getElementById('newProjectModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('newProjectName').focus(), 50);
+}
+document.getElementById('newProjectName').addEventListener('keydown', e => {
+  if(e.key==='Enter') confirmNewProject();
+  if(e.key==='Escape') document.getElementById('newProjectModal').classList.add('hidden');
+});
+function confirmNewProject() {
+  const name = document.getElementById('newProjectName').value.trim();
+  if (!name) return;
+  const u = getUser();
+  const proj = { id:uid(), name, markets:[{name:'Market 1',data:{}}], created:Date.now() };
+  u.projects.unshift(proj);
+  saveUser(u);
+  document.getElementById('newProjectModal').classList.add('hidden');
+  goToWorkspace(proj.id);
+}
+
+// Edit project name modal
+function openEditProjectModal(pid) {
+  _editingProjectId = pid;
+  const proj = getProject(pid);
+  document.getElementById('editProjectName').value = proj ? proj.name : '';
+  document.getElementById('editProjectModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('editProjectName').focus(), 50);
+}
+document.getElementById('editProjectName').addEventListener('keydown', e => {
+  if(e.key==='Enter') confirmEditProject();
+  if(e.key==='Escape') document.getElementById('editProjectModal').classList.add('hidden');
+});
+function confirmEditProject() {
+  const name = document.getElementById('editProjectName').value.trim();
+  if (!name) return;
+  const u = getUser();
+  const proj = u.projects.find(p => p.id === _editingProjectId);
+  if (proj) proj.name = name;
+  saveUser(u);
+  document.getElementById('editProjectModal').classList.add('hidden');
+  renderDashboard();
+}
+
+// Delete project
+function deleteProject(pid) {
+  const proj = getProject(pid);
+  if (!confirm('Delete "' + (proj ? proj.name : '') + '"? This cannot be undone.')) return;
+  const u = getUser();
+  u.projects = u.projects.filter(p => p.id !== pid);
+  saveUser(u);
+  renderDashboard();
+}
+
+// ─────────────────────────────────────
+// PAGE 3 — WORKSPACE
+// ─────────────────────────────────────
+function getProjectMarkets() {
+  const proj = getProject(currentProjectId);
+  return proj ? proj.markets : [];
+}
+
+function getCatProgress(d, catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!d[catId] || !d[catId].milestones) return { done:0, total:cat.milestones.length };
+  let done = 0;
+  cat.milestones.forEach((_,i) => { if(d[catId].milestones[i]) done++; });
+  return { done, total:cat.milestones.length };
+}
+
+function getMktProgress(idx) {
+  const m = getProjectMarkets()[idx];
+  const d = m ? m.data || {} : {};
+  let done=0, total=0;
+  CATEGORIES.forEach(cat => { const p=getCatProgress(d,cat.id); done+=p.done; total+=p.total; });
+  return { done, total };
+}
+
+// View switching
+function switchView(v) {
+  currentView = v;
+  document.getElementById('summaryView').style.display = v==='summary' ? 'block' : 'none';
+  document.getElementById('detailView').style.display = v==='detail' ? 'block' : 'none';
+  document.getElementById('vSummary').classList.toggle('active', v==='summary');
+  document.getElementById('vDetail').classList.toggle('active', v==='detail');
+  renderPills();
+  if (v==='summary') renderSummary(); else renderDetail();
+}
+
+// Pills
+function renderPills() {
+  const markets = getProjectMarkets();
+  const c = document.getElementById('marketPills');
+  c.innerHTML = '<span class="pills-label">Markets:</span>';
+  markets.forEach((m,i) => {
+    const wrap = document.createElement('span');
+    wrap.className = 'mkt-pill-wrap';
+    const pill = document.createElement('button');
+    pill.className = 'mkt-pill' + (currentView==='detail' && i===currentMktIdx ? ' active-mkt' : '');
+    pill.textContent = m.name || ('Market '+(i+1));
+    pill.title = 'Click to open · Double-click to rename';
+    pill.onclick = () => { currentMktIdx=i; switchView('detail'); };
+    pill.ondblclick = e => { e.stopPropagation(); startPillRename(i, wrap, pill); };
+    wrap.appendChild(pill);
+    c.appendChild(wrap);
+  });
+  const hint = document.createElement('span');
+  hint.style.cssText = 'font-size:11px;color:var(--text-tertiary);margin-left:auto;font-style:italic';
+  hint.textContent = 'Double-click a tab to rename it';
+  c.appendChild(hint);
+}
+
+function startPillRename(idx, wrap, pill) {
+  const markets = getProjectMarkets();
+  const input = document.createElement('input');
+  input.type = 'text'; input.className = 'pill-rename-input';
+  input.value = markets[idx].name || ('Market '+(idx+1));
+  wrap.replaceChild(input, pill);
+  input.focus(); input.select();
+  function commit() {
+    const val = input.value.trim();
+    const u = getUser();
+    const proj = u.projects.find(p => p.id===currentProjectId);
+    proj.markets[idx].name = val || ('Market '+(idx+1));
+    saveUser(u);
+    renderPills();
+    if (currentView==='detail') {
+      const sel = document.getElementById('marketSelect');
+      if (sel && sel.options[idx]) sel.options[idx].text = proj.markets[idx].name;
+    }
+  }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if(e.key==='Enter') { e.preventDefault(); input.blur(); }
+    if(e.key==='Escape') { input.value = markets[idx].name; input.blur(); }
+  });
+}
+
+// Markets
+function openAddMarketModal() {
+  document.getElementById('newMarketName').value = '';
+  document.getElementById('addMarketModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('newMarketName').focus(), 50);
+}
+document.getElementById('newMarketName').addEventListener('keydown', e => {
+  if(e.key==='Enter') confirmAddMarket();
+  if(e.key==='Escape') document.getElementById('addMarketModal').classList.add('hidden');
+});
+function confirmAddMarket() {
+  const nm = document.getElementById('newMarketName').value.trim();
+  const u = getUser();
+  const proj = u.projects.find(p => p.id===currentProjectId);
+  proj.markets.push({ name: nm || ('Market '+(proj.markets.length+1)), data:{} });
+  saveUser(u);
+  document.getElementById('addMarketModal').classList.add('hidden');
+  currentMktIdx = proj.markets.length - 1;
+  switchView('detail');
+}
+
+function removeMarket() {
+  const markets = getProjectMarkets();
+  if (markets.length<=1) { alert('You need at least one market.'); return; }
+  if (!confirm('Remove "' + (markets[currentMktIdx].name||'this market') + '" and all its data?')) return;
+  const u = getUser();
+  const proj = u.projects.find(p => p.id===currentProjectId);
+  proj.markets.splice(currentMktIdx,1);
+  currentMktIdx = Math.max(0, currentMktIdx-1);
+  saveUser(u);
+  renderPills(); renderDetail();
+}
+
+function onSelectMarket() {
+  currentMktIdx = parseInt(document.getElementById('marketSelect').value);
+  renderDetail();
+}
+
+// Summary
+function renderSummary() {
+  const markets = getProjectMarkets();
+  let tDone=0, tAll=0;
+  markets.forEach((_,i) => { const p=getMktProgress(i); tDone+=p.done; tAll+=p.total; });
+  const pct = tAll>0 ? Math.round(tDone/tAll*100) : 0;
+
+  document.getElementById('summaryMetrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Markets tracked</div><div class="metric-value">${markets.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Overall progress</div><div class="metric-value">${pct}%</div></div>
+    <div class="metric-card"><div class="metric-label">Milestones done</div><div class="metric-value">${tDone}/${tAll}</div></div>
+  `;
+
+  document.getElementById('summaryMarkets').innerHTML = markets.map((m,i) => {
+    const p=getMktProgress(i); const mpct=Math.round(p.done/p.total*100);
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+        <span style="font-weight:500">${esc(m.name||('Market '+(i+1)))}</span>
+        <span style="color:var(--text-secondary)">${p.done}/${p.total} &mdash; ${mpct}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${mpct}%"></div></div>
+    </div>`;
+  }).join('') || '<div style="font-size:13px;color:var(--text-secondary)">No markets yet.</div>';
+
+  document.getElementById('summaryCats').innerHTML = CATEGORIES.map(cat => {
+    let cd=0, ct=0;
+    markets.forEach(m => { const p=getCatProgress(m.data||{},cat.id); cd+=p.done; ct+=p.total; });
+    const cpct = ct>0 ? Math.round(cd/ct*100) : 0;
+    return `<div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${cat.icon} ${cat.name}</span><span style="color:var(--text-secondary)">${cpct}%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${cpct}%;background:var(--blue-mid)"></div></div>
+    </div>`;
+  }).join('');
+
+  const sugg = [];
+  markets.forEach((m,mi) => {
+    const d=m.data||{}, nm=m.name||('Market '+(mi+1));
+    CATEGORIES.forEach(cat => {
+      const p=getCatProgress(d,cat.id);
+      if(p.done===0) sugg.push(`<strong>${esc(nm)}:</strong> Start <em>${cat.name}</em> — ${cat.purpose}`);
+      else if(p.done<p.total) sugg.push(`<strong>${esc(nm)} / ${cat.name}:</strong> Next milestone — "${cat.milestones[p.done]}"`);
+    });
+  });
+  document.getElementById('suggestions').innerHTML = sugg.slice(0,6).map(s=>`<div class="suggestion">${s}</div>`).join('') ||
+    '<div style="font-size:13px;color:var(--green-dark);font-weight:500">🎉 All tracked milestones are complete!</div>';
+}
+
+// Detail
+function renderDetail() {
+  const markets = getProjectMarkets();
+  const sel = document.getElementById('marketSelect');
+  sel.innerHTML = '';
+  markets.forEach((m,i) => { const o=document.createElement('option'); o.value=i; o.text=m.name||('Market '+(i+1)); sel.appendChild(o); });
+  sel.value = currentMktIdx;
+
+  const u = getUser();
+  const proj = u.projects.find(p => p.id===currentProjectId);
+  const mkt = proj.markets[currentMktIdx];
+  if (!mkt.data) mkt.data = {};
+  const d = mkt.data;
+
+  document.getElementById('catList').innerHTML = CATEGORIES.map(cat => {
+    if (!d[cat.id]) d[cat.id] = { milestones:[], focusArea:'', note:'' };
+    const p=getCatProgress(d,cat.id); const pct=Math.round(p.done/p.total*100);
+    const isOpen=openCats[cat.id]||false;
+    return `<div class="cat-card${isOpen?' open':''}" id="catcard_${cat.id}">
+      <div class="cat-title" onclick="toggleCat('${cat.id}')">
+        <div class="cat-title-left">
+          <div class="cat-icon" style="background:${cat.bg}">${cat.icon}</div>
+          <span>${cat.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${pct===100?'badge-done':pct>0?'badge-partial':'badge-not'}">${pct===100?'Complete':pct>0?p.done+'/'+p.total+' done':'Not started'}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-top:8px"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="cat-body">
+        <div class="cat-purpose">${cat.purpose}</div>
+        <div class="milestones-label">MILESTONES</div>
+        ${cat.milestones.map((ml,mi)=>`
+          <div class="milestone-row">
+            <div class="check-box${d[cat.id].milestones&&d[cat.id].milestones[mi]?' checked':''}" onclick="toggleMilestone('${cat.id}',${mi})"></div>
+            <div class="milestone-text">${ml}</div>
+          </div>`).join('')}
+        <div class="divider"></div>
+        <div class="form-row">
+          <label>Focus area / current status</label>
+          <textarea placeholder="Describe what you are currently working on..." oninput="updateField('${cat.id}','focusArea',this.value)">${esc((d[cat.id]&&d[cat.id].focusArea)||'')}</textarea>
+        </div>
+        <div class="form-row">
+          <label>Notes / comments</label>
+          <textarea placeholder="Add notes, contacts, links, decisions..." oninput="updateField('${cat.id}','note',this.value)">${esc((d[cat.id]&&d[cat.id].note)||'')}</textarea>
+        </div>
+        <div class="keyq-box">
+          <div class="keyq-label">KEY QUESTIONS TO CONSIDER</div>
+          <div class="keyq-text">${cat.keyQ}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  saveUser(u);
+}
+
+function toggleCat(catId) {
+  openCats[catId] = !openCats[catId];
+  document.getElementById('catcard_'+catId).classList.toggle('open', openCats[catId]);
+}
+
+function toggleMilestone(catId, mi) {
+  const u=getUser(), proj=u.projects.find(p=>p.id===currentProjectId), mkt=proj.markets[currentMktIdx];
+  if(!mkt.data) mkt.data={};
+  if(!mkt.data[catId]) mkt.data[catId]={milestones:[],focusArea:'',note:''};
+  if(!mkt.data[catId].milestones) mkt.data[catId].milestones=[];
+  mkt.data[catId].milestones[mi] = !mkt.data[catId].milestones[mi];
+  saveUser(u);
+  const cat=CATEGORIES.find(c=>c.id===catId);
+  const card=document.getElementById('catcard_'+catId);
+  let done=0;
+  card.querySelectorAll('.check-box').forEach((box,i) => {
+    const checked=mkt.data[catId].milestones[i]||false;
+    box.classList.toggle('checked',checked); if(checked) done++;
+  });
+  const pct=Math.round(done/cat.milestones.length*100);
+  const bar=card.querySelector('.progress-fill'); if(bar) bar.style.width=pct+'%';
+  const badge=card.querySelector('.badge');
+  if(badge){ badge.className='badge '+(pct===100?'badge-done':pct>0?'badge-partial':'badge-not'); badge.textContent=pct===100?'Complete':pct>0?done+'/'+cat.milestones.length+' done':'Not started'; }
+}
+
+function updateField(catId, field, val) {
+  const u=getUser(), proj=u.projects.find(p=>p.id===currentProjectId), mkt=proj.markets[currentMktIdx];
+  if(!mkt.data) mkt.data={};
+  if(!mkt.data[catId]) mkt.data[catId]={milestones:[],focusArea:'',note:''};
+  mkt.data[catId][field]=val;
+  saveUser(u);
+}
+
+function saveAll() {
+  saveUser(getUser());
+  const m=document.getElementById('saveMsg'); m.textContent='Progress saved ✓';
+  setTimeout(()=>{ m.textContent=''; },2500);
+}
+</script>
+</body>
+</html>
